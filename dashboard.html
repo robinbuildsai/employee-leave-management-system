@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Welcome, {{ user.get_full_name|default:user.username }}</h3>
+    <a href="{% url 'apply_leave' %}" class="btn btn-primary">+ Apply for Leave</a>
+</div>
+
+{% if is_manager %}
+<div class="alert alert-info">
+    You have <strong>{{ pending_team_count }}</strong> pending team request(s) to review.
+    <a href="{% url 'team_requests' %}" class="alert-link">Go to Team Requests</a>
+</div>
+{% endif %}
+
+<h5 class="mt-4">Your Leave Balances</h5>
+<div class="row">
+    {% for bal in balances %}
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h6>{{ bal.leave_type.name }}</h6>
+                <p class="display-6 mb-0">{{ bal.remaining_days }}</p>
+                <small class="text-muted">of {{ bal.allocated_days }} days remaining ({{ bal.used_days }} used)</small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No leave balances assigned yet. Contact your Admin.</p>
+    {% endfor %}
+</div>
+
+<h5 class="mt-4">Recent Requests</h5>
+<table class="table table-bordered bg-white">
+    <thead>
+        <tr><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        {% for req in recent_requests %}
+        <tr>
+            <td>{{ req.leave_type.name }}</td>
+            <td>{{ req.start_date }} to {{ req.end_date }}</td>
+            <td>{{ req.total_days }}</td>
+            <td>
+                {% if req.status == 'PENDING' %}<span class="badge bg-warning text-dark">Pending</span>
+                {% elif req.status == 'APPROVED' %}<span class="badge bg-success">Approved</span>
+                {% else %}<span class="badge bg-danger">Rejected</span>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted">No requests yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

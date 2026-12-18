@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Team Leave Requests</h3>
+<table class="table table-bordered bg-white mt-3">
+    <thead>
+        <tr>
+            <th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for req in requests %}
+        <tr>
+            <td>{{ req.employee.get_full_name|default:req.employee.username }}</td>
+            <td>{{ req.leave_type.name }}</td>
+            <td>{{ req.start_date }} to {{ req.end_date }}</td>
+            <td>{{ req.total_days }}</td>
+            <td>
+                {% if req.status == 'PENDING' %}<span class="badge bg-warning text-dark">Pending</span>
+                {% elif req.status == 'APPROVED' %}<span class="badge bg-success">Approved</span>
+                {% else %}<span class="badge bg-danger">Rejected</span>{% endif %}
+            </td>
+            <td>
+                {% if req.status == 'PENDING' %}
+                    <a href="{% url 'review_leave' req.pk %}" class="btn btn-sm btn-primary">Review</a>
+                {% else %}
+                    <span class="text-muted">Reviewed</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted">No team requests found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

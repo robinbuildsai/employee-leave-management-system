@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm col-md-7 mx-auto">
+    <div class="card-body">
+        <h4>Review Leave Request</h4>
+        <p><strong>Employee:</strong> {{ leave_req.employee.username }}</p>
+        <p><strong>Type:</strong> {{ leave_req.leave_type.name }}</p>
+        <p><strong>Dates:</strong> {{ leave_req.start_date }} to {{ leave_req.end_date }} ({{ leave_req.total_days }} day(s))</p>
+        <p><strong>Reason:</strong> {{ leave_req.reason }}</p>
+        <hr>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success">Submit Decision</button>
+            <a href="{% url 'team_requests' %}" class="btn btn-secondary">Back</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
